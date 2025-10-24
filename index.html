@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<!-- KaTeX requires the use of the HTML5 doctype. Without it, KaTeX may not render properly -->
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>比例と反比例のグラフ</title>
+
+    <!-- Google Fonts: Roboto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.css" integrity="sha384-WcoG4HRXMzYzfCgiyfrySxx90XSl2rxY5mnVY5TwtWE6KLrArNKn0T/mOgNL0Mmi" crossorigin="anonymous">
+
+    <!-- The loading of KaTeX is deferred to speed up page rendering -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.js" integrity="sha384-J+9dG2KMoiR9hqcFao0IBLwxt6zpcyN68IgwzsCSkbreXUjmNVRhPFTssqdSGjwQ" crossorigin="anonymous"></script>
+
+    <!-- To automatically render math in text elements, include the auto-render extension: -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"
+        onload="renderMathInElement(document.body, { delimiters: [ {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true} ] });"></script>
+
+    <!-- Highcharts JS -->
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+
+    <style>
+        /* --- 基本スタイルとテーマ設定 --- */
+        :root {
+            /* ライトテーマの変数 */
+            --bg-color: #ffffff;
+            --text-color: #2c3e50;
+            --border-color: #e0e0e0;
+            --container-bg-color: #f9f9f9;
+            --slider-thumb-color: #3498db;
+            --slider-track-color: #bdc3c7;
+        }
+
+        /* ダークテーマの変数 */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #2c3e50;
+                --text-color: #ecf0f1;
+                --border-color: #34495e;
+                --container-bg-color: #34495e;
+                --slider-thumb-color: #5dade2;
+                --slider-track-color: #7f8c8d;
+            }
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 1.5rem;
+            transition: background-color 0.3s, color 0.3s;
+            line-height: 1.6;
+        }
+
+        /* --- コンテンツスタイル --- */
+        h1, h2 {
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .controls {
+            background-color: var(--container-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #dataCountSlider {
+            width: 250px;
+            cursor: pointer;
+        }
+
+        #dataCountValue {
+            font-weight: bold;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .graph-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .graph-container {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            background-color: var(--container-bg-color);
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+        
+        .description {
+            position: relative; /* 疑似要素の基準点 */
+            padding: 0.2rem 1rem 0.2rem 1.5rem; /* 左側に線のためのスペースを確保 */
+        }
+
+        .description::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px; /* 線の太さ */
+            height: 100%; /* 親要素と同じ高さ */
+            background-color: var(--slider-thumb-color);
+            border-radius: 2px; /* 線の角を丸める */
+        }
+
+        /* --- レスポンシブ対応 --- */
+        @media (max-width: 800px) {
+            .graph-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <h1>比例と反比例のグラフ</h1>
+
+        <div class="controls">
+            <label for="dataCountSlider">データ数:</label>
+            <div class="slider-container">
+                <span>1</span>
+                <input type="range" id="dataCountSlider" min="1" max="1000" value="200">
+                <span>1,000</span>
+            </div>
+            <span id="dataCountValue">200</span>
+        </div>
+
+        <div class="graph-grid">
+            <div class="graph-container">
+                <h2>比例 (y = 2x)</h2>
+                <div class="description">
+                    <p>比例は、一方の数量が2倍、3倍になると、それにともなって他方の数量も2倍、3倍になる関係です。グラフにすると原点を通る直線になります。</p>
+                    <p><b>公式:</b> \( y = ax \) (aは比例定数)</p>
+                    <p>このグラフでは a = 2 のため、式は \( y = 2x \) となります。</p>
+                </div>
+                <div id="proportional-chart" style="width:100%; height:400px;"></div>
+            </div>
+
+            <div class="graph-container">
+                <h2>反比例 (y = 500/x)</h2>
+                 <div class="description">
+                    <p>反比例は、一方の数量が2倍、3倍になると、それにともなって他方の数量は1/2倍、1/3倍になる関係です。グラフにすると双曲線と呼ばれる滑らかな曲線になります。</p>
+                    <p><b>公式:</b> \( y = \frac{a}{x} \) (aは比例定数)</p>
+                    <p>このグラフでは a = 500 のため、式は \( y = \frac{500}{x} \) となります。</p>
+                </div>
+                <div id="inverse-proportional-chart" style="width:100%; height:400px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- DOM要素の取得 ---
+            const slider = document.getElementById('dataCountSlider');
+            const dataCountValue = document.getElementById('dataCountValue');
+
+            let proportionalChart, inverseProportionalChart;
+            
+            // --- テーマ設定 ---
+            let isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            function getHighchartsThemeOptions(isDark) {
+                const textColor = isDark ? '#ecf0f1' : '#2c3e50';
+                const gridLineColor = isDark ? '#34495e' : '#e6e6e6';
+                const backgroundColor = isDark ? '#34495e' : '#f9f9f9';
+
+                return {
+                    chart: {
+                        backgroundColor: backgroundColor,
+                    },
+                    title: {
+                        style: { color: textColor }
+                    },
+                    subtitle: {
+                        style: { color: textColor }
+                    },
+                    xAxis: {
+                        labels: { style: { color: textColor } },
+                        lineColor: gridLineColor,
+                        tickColor: gridLineColor,
+                        title: { style: { color: textColor } }
+                    },
+                    yAxis: {
+                        labels: { style: { color: textColor } },
+                        gridLineColor: gridLineColor,
+                        lineColor: gridLineColor,
+                        tickColor: gridLineColor,
+                        title: { style: { color: textColor } }
+                    },
+                    legend: {
+                        itemStyle: { color: textColor },
+                        itemHoverStyle: { color: '#FFF' },
+                        itemHiddenStyle: { color: '#606063' }
+                    },
+                    tooltip: {
+                        backgroundColor: isDark ? 'rgba(0, 0, 0, 0.85)' : 'rgba(255, 255, 255, 0.85)',
+                        style: { color: textColor }
+                    },
+                    credits: {
+                        style: { color: textColor }
+                    }
+                };
+            }
+            
+            // --- データ生成関数 ---
+            function generateProportionalData(count) {
+                const data = [];
+                for (let i = 1; i <= count; i++) {
+                    // xを1ずつ変化させる
+                    data.push([i, 2 * i]);
+                }
+                return data;
+            }
+
+            function generateInverseProportionalData(count) {
+                const data = [];
+                for (let i = 1; i <= count; i++) {
+                    // xを1ずつ変化させる
+                    data.push([i, 500 / i]);
+                }
+                return data;
+            }
+
+            // --- グラフ初期化関数 ---
+            function createCharts() {
+                const initialDataCount = parseInt(slider.value, 10);
+                Highcharts.setOptions(getHighchartsThemeOptions(isDarkMode));
+
+                proportionalChart = Highcharts.chart('proportional-chart', {
+                    chart: { type: 'spline' },
+                    title: { text: null },
+                    xAxis: { title: { text: 'x' } },
+                    yAxis: { title: { text: 'y' } },
+                    series: [{
+                        name: 'y = 2x',
+                        data: generateProportionalData(initialDataCount),
+                        marker: { enabled: false }
+                    }],
+                    accessibility: {
+                        enabled: true,
+                        description: '比例のグラフ。y=2xの直線を描画しています。'
+                    }
+                });
+
+                inverseProportionalChart = Highcharts.chart('inverse-proportional-chart', {
+                    chart: { type: 'spline' },
+                    title: { text: null },
+                    xAxis: { title: { text: 'x' } },
+                    yAxis: { title: { text: 'y' } },
+                    series: [{
+                        name: 'y = 500/x',
+                        data: generateInverseProportionalData(initialDataCount),
+                        color: '#f39c12',
+                        marker: { enabled: false }
+                    }],
+                     accessibility: {
+                        enabled: true,
+                        description: '反比例のグラフ。y=500/xの双曲線を描画しています。'
+                    }
+                });
+            }
+            
+            // --- イベントリスナー ---
+
+            // スライダーの値が変更されたらグラフを更新
+            slider.addEventListener('input', function() {
+                const count = parseInt(this.value, 10);
+                dataCountValue.textContent = count;
+
+                // setDataを使うとアニメーション付きでスムーズに更新される
+                proportionalChart.series[0].setData(generateProportionalData(count));
+                inverseProportionalChart.series[0].setData(generateInverseProportionalData(count));
+            });
+
+            // デバイスのテーマ変更を監視
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                isDarkMode = event.matches;
+                const themeOptions = getHighchartsThemeOptions(isDarkMode);
+
+                // 各グラフにテーマを適用して更新
+                proportionalChart.update(themeOptions);
+                inverseProportionalChart.update(themeOptions);
+            });
+            
+            // --- 初期化実行 ---
+            createCharts();
+        });
+    </script>
+
+</body>
+</html>
